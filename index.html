@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>May & Scully — Medicatie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #181c27;
+      --border: #252a3a;
+      --green: #4ade80;
+      --green-dim: #14532d;
+      --yellow: #fbbf24;
+      --yellow-dim: #78350f;
+      --red: #f87171;
+      --red-dim: #7f1d1d;
+      --text: #f0f0f0;
+      --muted: #6b7280;
+      --may: #f472b6;
+      --may-dim: #831843;
+      --scully: #60a5fa;
+      --scully-dim: #1e3a5f;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 60px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 15%, #1a1535 0%, transparent 55%),
+        radial-gradient(circle at 85% 85%, #0d1f2a 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      padding: 0 20px;
+    }
+
+    /* ── LOGIN SCREEN ─────────────────────────────────────────── */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 40px 32px;
+    }
+
+    #login-screen .paw-big {
+      font-size: 52px;
+      animation: wag 3s ease-in-out infinite;
+      transform-origin: bottom center;
+      margin-bottom: 16px;
+    }
+
+    #login-screen h2 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+
+    #login-screen .sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 36px;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .pin-dot.filled {
+      background: var(--text);
+      border-color: var(--text);
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 260px;
+    }
+
+    .pin-key {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 18px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.1s, transform 0.1s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pin-key:active { background: #2a2f45; transform: scale(0.95); }
+    .pin-key.del { font-size: 16px; color: var(--muted); }
+    .pin-key.empty { background: transparent; border-color: transparent; cursor: default; }
+
+    .pin-error {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--red);
+      letter-spacing: 0.06em;
+      margin-top: 20px;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    #login-screen.hidden { display: none; }
+
+    /* ── MAIN APP ─────────────────────────────────────────────── */
+    .header {
+      padding: 32px 0 0;
+      text-align: center;
+    }
+
+    .paw {
+      font-size: 32px;
+      display: inline-block;
+      animation: wag 3s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    @keyframes wag {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 6px;
+    }
+
+    .header .sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+    }
+
+    .logout-btn {
+      background: none;
+      border: none;
+      color: var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      margin-top: 8px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .dog-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .dog-tab {
+      padding: 14px 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dog-tab .tab-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .dog-tab .tab-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      margin-top: 5px;
+      color: var(--muted);
+    }
+
+    .dog-tab[data-dog="may"] .tab-name   { color: var(--may); }
+    .dog-tab[data-dog="scully"] .tab-name { color: var(--scully); }
+
+    .dog-tab.active[data-dog="may"]    { border-color: var(--may);   background: var(--may-dim); }
+    .dog-tab.active[data-dog="scully"] { border-color: var(--scully); background: var(--scully-dim); }
+
+    .alert-dot {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 8px; height: 8px;
+      background: var(--red);
+      border-radius: 50%;
+      display: none;
+    }
+
+    .alert-dot.visible { display: block; }
+
+    .dog-panel { display: none; }
+    .dog-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      margin-top: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--stripe-color, var(--border));
+    }
+
+    .card.ok   { --stripe-color: var(--green); border-color: #1a3a25; }
+    .card.warn { --stripe-color: var(--yellow); border-color: #3a2a10; }
+    .card.due  { --stripe-color: var(--red);   border-color: #3a1a1a; }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-icon { font-size: 26px; line-height: 1; }
+    .card-meta { flex: 1; }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .card-freq {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .badge.ok    { background: var(--green-dim); color: var(--green); }
+    .badge.warn  { background: var(--yellow-dim); color: var(--yellow); }
+    .badge.due   { background: var(--red-dim);   color: var(--red); }
+    .badge.never { background: #1a1a2e;          color: var(--muted); }
+
+    .countdown {
+      margin-top: 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .countdown .days {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .countdown .days.ok    { color: var(--green); }
+    .countdown .days.warn  { color: var(--yellow); }
+    .countdown .days.due   { color: var(--red); }
+    .countdown .days.never { color: var(--muted); }
+
+    .countdown .lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      margin-top: 12px;
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+
+    .progress-fill.ok   { background: var(--green); }
+    .progress-fill.warn { background: var(--yellow); }
+    .progress-fill.due  { background: var(--red); }
+
+    .last-given {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .give-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 13px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      text-transform: uppercase;
+    }
+
+    .give-btn:active { transform: scale(0.97); opacity: 0.8; }
+    .give-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .give-btn.ok    { background: var(--green-dim); color: var(--green); }
+    .give-btn.warn,
+    .give-btn.due,
+    .give-btn.never { background: var(--green); color: #000; }
+
+    .history-toggle {
+      margin-top: 10px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .history-list {
+      display: none;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .history-list.open { display: block; }
+
+    .history-item {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 3px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .history-item .del {
+      color: var(--red);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 11px;
+      padding: 0;
+    }
+
+    .footer {
+      margin-top: 36px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--border);
+      text-align: center;
+      letter-spacing: 0.1em;
+    }
+
+    /* FLASH */
+    .flash {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      color: #000;
+      text-align: center;
+      padding: 16px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      z-index: 999;
+      transform: translateY(-100%);
+      transition: transform 0.3s ease;
+    }
+
+    .flash.show { transform: translateY(0); }
+
+    /* LOADING SPINNER */
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ──────────────────────────────────────────────────── -->
+<div id="login-screen">
+  <div class="paw-big">🐾</div>
+  <h2>May & Scully</h2>
+  <div class="sub">Voer PIN in</div>
+  <div class="pin-dots">
+    <div class="pin-dot" id="d0"></div>
+    <div class="pin-dot" id="d1"></div>
+    <div class="pin-dot" id="d2"></div>
+    <div class="pin-dot" id="d3"></div>
+  </div>
+  <div class="pin-keypad">
+    <button class="pin-key" onclick="pinPress('1')">1</button>
+    <button class="pin-key" onclick="pinPress('2')">2</button>
+    <button class="pin-key" onclick="pinPress('3')">3</button>
+    <button class="pin-key" onclick="pinPress('4')">4</button>
+    <button class="pin-key" onclick="pinPress('5')">5</button>
+    <button class="pin-key" onclick="pinPress('6')">6</button>
+    <button class="pin-key" onclick="pinPress('7')">7</button>
+    <button class="pin-key" onclick="pinPress('8')">8</button>
+    <button class="pin-key" onclick="pinPress('9')">9</button>
+    <button class="pin-key empty"></button>
+    <button class="pin-key" onclick="pinPress('0')">0</button>
+    <button class="pin-key del" onclick="pinBack()">⌫</button>
+  </div>
+  <div class="pin-error" id="pin-error"></div>
+</div>
+
+<!-- ── FLASH ──────────────────────────────────────────────────── -->
+<div class="flash" id="flash">✓ Gegeven!</div>
+
+<!-- ── APP ────────────────────────────────────────────────────── -->
+<div class="wrap">
+  <div class="header">
+    <div class="paw">🐾</div>
+    <h1>May & Scully</h1>
+    <div class="sub">Medicatie Tracker</div>
+    <button class="logout-btn" onclick="logout()">uitloggen</button>
+  </div>
+
+  <div class="dog-tabs">
+    <div class="dog-tab active" data-dog="may" onclick="switchDog('may')">
+      <div class="alert-dot" id="dot-may"></div>
+      <div class="tab-name">May</div>
+      <div class="tab-status" id="tabstatus-may">laden...</div>
+    </div>
+    <div class="dog-tab" data-dog="scully" onclick="switchDog('scully')">
+      <div class="alert-dot" id="dot-scully"></div>
+      <div class="tab-name">Scully</div>
+      <div class="tab-status" id="tabstatus-scully">laden...</div>
+    </div>
+  </div>
+
+  <!-- MAY -->
+  <div class="dog-panel active" id="panel-may">
+    <div class="card" id="card-may-tick">
+      <div class="card-header">
+        <div class="card-icon">🦟</div>
+        <div class="card-meta">
+          <div class="card-title">Vlooien & Teken</div>
+          <div class="card-freq">Elke 4 weken</div>
+        </div>
+        <div class="badge" id="badge-may-tick">—</div>
+      </div>
+      <div class="countdown">
+        <div class="days" id="days-may-tick">—</div>
+        <div class="lbl" id="label-may-tick"><span class="spinner"></span></div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-may-tick" style="width:0%"></div></div>
+      <div class="last-given" id="last-may-tick">laden...</div>
+      <button class="give-btn" id="btn-may-tick" onclick="giveMed('may','tick')" disabled>✓ Nu gegeven aan May</button>
+      <button class="history-toggle" onclick="toggleHistory('may','tick')">▸ geschiedenis</button>
+      <div class="history-list" id="hist-may-tick"></div>
+    </div>
+
+    <div class="card" id="card-may-worm">
+      <div class="card-header">
+        <div class="card-icon">🪱</div>
+        <div class="card-meta">
+          <div class="card-title">Ontworming</div>
+          <div class="card-freq">Elke 3 maanden</div>
+        </div>
+        <div class="badge" id="badge-may-worm">—</div>
+      </div>
+      <div class="countdown">
+        <div class="days" id="days-may-worm">—</div>
+        <div class="lbl" id="label-may-worm"><span class="spinner"></span></div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-may-worm" style="width:0%"></div></div>
+      <div class="last-given" id="last-may-worm">laden...</div>
+      <button class="give-btn" id="btn-may-worm" onclick="giveMed('may','worm')" disabled>✓ Nu gegeven aan May</button>
+      <button class="history-toggle" onclick="toggleHistory('may','worm')">▸ geschiedenis</button>
+      <div class="history-list" id="hist-may-worm"></div>
+    </div>
+  </div>
+
+  <!-- SCULLY -->
+  <div class="dog-panel" id="panel-scully">
+    <div class="card" id="card-scully-tick">
+      <div class="card-header">
+        <div class="card-icon">🦟</div>
+        <div class="card-meta">
+          <div class="card-title">Vlooien & Teken</div>
+          <div class="card-freq">Elke 4 weken</div>
+        </div>
+        <div class="badge" id="badge-scully-tick">—</div>
+      </div>
+      <div class="countdown">
+        <div class="days" id="days-scully-tick">—</div>
+        <div class="lbl" id="label-scully-tick"><span class="spinner"></span></div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-scully-tick" style="width:0%"></div></div>
+      <div class="last-given" id="last-scully-tick">laden...</div>
+      <button class="give-btn" id="btn-scully-tick" onclick="giveMed('scully','tick')" disabled>✓ Nu gegeven aan Scully</button>
+      <button class="history-toggle" onclick="toggleHistory('scully','tick')">▸ geschiedenis</button>
+      <div class="history-list" id="hist-scully-tick"></div>
+    </div>
+
+    <div class="card" id="card-scully-worm">
+      <div class="card-header">
+        <div class="card-icon">🪱</div>
+        <div class="card-meta">
+          <div class="card-title">Ontworming</div>
+          <div class="card-freq">Elke 3 maanden</div>
+        </div>
+        <div class="badge" id="badge-scully-worm">—</div>
+      </div>
+      <div class="countdown">
+        <div class="days" id="days-scully-worm">—</div>
+        <div class="lbl" id="label-scully-worm"><span class="spinner"></span></div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-scully-worm" style="width:0%"></div></div>
+      <div class="last-given" id="last-scully-worm">laden...</div>
+      <button class="give-btn" id="btn-scully-worm" onclick="giveMed('scully','worm')" disabled>✓ Nu gegeven aan Scully</button>
+      <button class="history-toggle" onclick="toggleHistory('scully','worm')">▸ geschiedenis</button>
+      <div class="history-list" id="hist-scully-worm"></div>
+    </div>
+  </div>
+
+  <div class="footer">May & Scully · beveiligd · data op server</div>
+</div>
+
+<script>
+  // ── CONFIG ─────────────────────────────────────────────────────
+  const API = 'https://jouwdomein.nl/dogmeds/api.php'; // ← aanpassen
+  const MEDS = { tick: 28, worm: 91 };
+  const DOGS = ['may', 'scully'];
+
+  // ── AUTH ────────────────────────────────────────────────────────
+  let token = localStorage.getItem('dogmeds_token') || '';
+  let pinBuffer = '';
+
+  async function pinPress(digit) {
+    if (pinBuffer.length >= 4) return;
+    pinBuffer += digit;
+    updateDots();
+    if (pinBuffer.length === 4) await submitPin();
+  }
+
+  function pinBack() {
+    pinBuffer = pinBuffer.slice(0, -1);
+    updateDots();
+  }
+
+  function updateDots() {
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`d${i}`).classList.toggle('filled', i < pinBuffer.length);
+    }
+  }
+
+  async function submitPin() {
+    document.getElementById('pin-error').textContent = '';
+    try {
+      const res = await fetch(`${API}?action=login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: pinBuffer })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        token = data.token;
+        localStorage.setItem('dogmeds_token', token);
+        document.getElementById('login-screen').classList.add('hidden');
+        loadAll();
+      } else {
+        document.getElementById('pin-error').textContent = data.error || 'Verkeerde PIN.';
+        pinBuffer = '';
+        updateDots();
+      }
+    } catch {
+      document.getElementById('pin-error').textContent = 'Geen verbinding.';
+      pinBuffer = '';
+      updateDots();
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('dogmeds_token');
+    token = '';
+    pinBuffer = '';
+    updateDots();
+    document.getElementById('login-screen').classList.remove('hidden');
+  }
+
+  // ── API CALLS ───────────────────────────────────────────────────
+  async function api(action, body = null) {
+    const opts = {
+      method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', 'X-Token': token }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const url = `${API}?action=${action}`;
+    const res = await fetch(url, opts);
+    if (res.status === 401) { logout(); return null; }
+    return res.json();
+  }
+
+  // ── LOAD DATA ───────────────────────────────────────────────────
+  async function loadAll() {
+    const data = await api('status');
+    if (!data) return;
+
+    DOGS.forEach(dog => {
+      ['tick', 'worm'].forEach(med => {
+        const last = data.data?.[dog]?.[med] || null;
+        renderCard(dog, med, last);
+      });
+      updateTabStatus(dog, data.data?.[dog] || {});
+    });
+
+    // Enable buttons
+    document.querySelectorAll('.give-btn').forEach(b => b.disabled = false);
+  }
+
+  async function loadHistory(dog, med) {
+    const data = await api(`history&dog=${dog}&med=${med}`);
+    if (!data) return [];
+    return data.history || [];
+  }
+
+  // ── RENDER ──────────────────────────────────────────────────────
+  function getDaysLeft(last, interval) {
+    if (!last) return null;
+    const next = new Date(last);
+    next.setDate(next.getDate() + interval);
+    return Math.ceil((next - new Date()) / 864e5);
+  }
+
+  function getStatus(d) {
+    if (d === null) return 'never';
+    if (d <= 0) return 'due';
+    if (d <= 7) return 'warn';
+    return 'ok';
+  }
+
+  function fmt(dateStr) {
+    return new Date(dateStr).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function renderCard(dog, med, last) {
+    const interval = MEDS[med];
+    const daysLeft = getDaysLeft(last, interval);
+    const status = getStatus(daysLeft);
+    const progress = last ? Math.max(0, Math.min(100, ((interval - (daysLeft || 0)) / interval) * 100)) : 0;
+    const id = `${dog}-${med}`;
+
+    document.getElementById(`card-${id}`).className = `card ${status}`;
+
+    const labels = { ok: 'OK', warn: 'Binnenkort', due: 'Nu geven!', never: 'Nog nooit' };
+    const badge = document.getElementById(`badge-${id}`);
+    badge.textContent = labels[status];
+    badge.className = `badge ${status}`;
+
+    const daysEl = document.getElementById(`days-${id}`);
+    const labelEl = document.getElementById(`label-${id}`);
+    daysEl.className = `days ${status}`;
+
+    if (daysLeft === null) {
+      daysEl.textContent = '?';
+      labelEl.textContent = 'nog nooit gegeven';
+    } else if (daysLeft <= 0) {
+      daysEl.textContent = Math.abs(daysLeft);
+      labelEl.textContent = `dag${Math.abs(daysLeft) !== 1 ? 'en' : ''} te laat`;
+    } else {
+      daysEl.textContent = daysLeft;
+      labelEl.textContent = `dag${daysLeft !== 1 ? 'en' : ''} resterend`;
+    }
+
+    const prog = document.getElementById(`prog-${id}`);
+    prog.style.width = progress + '%';
+    prog.className = `progress-fill ${status}`;
+
+    document.getElementById(`last-${id}`).textContent = last ? `Laatste keer: ${fmt(last)}` : 'Nog niet gegeven';
+    document.getElementById(`btn-${id}`).className = `give-btn ${status}`;
+  }
+
+  function updateTabStatus(dog, dogData) {
+    const statuses = ['tick', 'worm'].map(med =>
+      getStatus(getDaysLeft(dogData[med] || null, MEDS[med]))
+    );
+    const hasDue   = statuses.includes('due');
+    const hasWarn  = statuses.includes('warn');
+    const hasNever = statuses.includes('never');
+
+    document.getElementById(`dot-${dog}`).classList.toggle('visible', hasDue || hasWarn);
+    const el = document.getElementById(`tabstatus-${dog}`);
+    if (hasDue)        el.textContent = '⚠ Actie vereist';
+    else if (hasWarn)  el.textContent = '○ Binnenkort';
+    else if (hasNever) el.textContent = '— Nog instellen';
+    else               el.textContent = '✓ Alles OK';
+  }
+
+  // ── ACTIONS ─────────────────────────────────────────────────────
+  async function giveMed(dog, med) {
+    const btn = document.getElementById(`btn-${dog}-${med}`);
+    btn.disabled = true;
+    btn.textContent = '...';
+
+    const data = await api('give', { dog, med });
+    if (data?.ok) {
+      renderCard(dog, med, data.given_at);
+      // Refresh tab status
+      const statusData = await api('status');
+      if (statusData) updateTabStatus(dog, statusData.data?.[dog] || {});
+      showFlash(dog);
+    }
+    btn.disabled = false;
+    btn.textContent = `✓ Nu gegeven aan ${dog === 'may' ? 'May' : 'Scully'}`;
+  }
+
+  async function toggleHistory(dog, med) {
+    const el = document.getElementById(`hist-${dog}-${med}`);
+    const btn = el.previousElementSibling;
+    const isOpen = el.classList.contains('open');
+    el.classList.toggle('open');
+    btn.textContent = isOpen ? '▸ geschiedenis' : '▾ geschiedenis';
+
+    if (!isOpen) {
+      el.innerHTML = '<div class="history-item"><span class="spinner"></span></div>';
+      const history = await loadHistory(dog, med);
+      renderHistory(dog, med, history);
+    }
+  }
+
+  function renderHistory(dog, med, history) {
+    const el = document.getElementById(`hist-${dog}-${med}`);
+    if (!history.length) {
+      el.innerHTML = '<div class="history-item" style="color:#333">Geen geschiedenis</div>';
+      return;
+    }
+    el.innerHTML = history.slice(0, 10).map(date => `
+      <div class="history-item">
+        <span>${fmt(date)}</span>
+        <button class="del" onclick="deleteEntry('${dog}','${med}','${date}')">✕</button>
+      </div>
+    `).join('');
+  }
+
+  async function deleteEntry(dog, med, given_at) {
+    const data = await api('delete', { dog, med, given_at });
+    if (data?.ok) {
+      const history = await loadHistory(dog, med);
+      renderHistory(dog, med, history);
+      // Herlaad de kaart
+      const statusData = await api('status');
+      if (statusData) {
+        const last = statusData.data?.[dog]?.[med] || null;
+        renderCard(dog, med, last);
+        updateTabStatus(dog, statusData.data?.[dog] || {});
+      }
+    }
+  }
+
+  function switchDog(dog) {
+    DOGS.forEach(d => {
+      document.querySelector(`.dog-tab[data-dog="${d}"]`).classList.toggle('active', d === dog);
+      document.getElementById(`panel-${d}`).classList.toggle('active', d === dog);
+    });
+  }
+
+  function showFlash(dog) {
+    const f = document.getElementById('flash');
+    f.textContent = `✓ Gegeven aan ${dog === 'may' ? 'May' : 'Scully'}!`;
+    f.style.background = dog === 'may' ? '#f472b6' : '#60a5fa';
+    f.classList.add('show');
+    setTimeout(() => f.classList.remove('show'), 2000);
+  }
+
+  // ── INIT ────────────────────────────────────────────────────────
+  if (token) {
+    // Probeer bestaand token
+    document.getElementById('login-screen').classList.add('hidden');
+    loadAll().catch(() => logout());
+  }
+</script>
+</body>
+</html>
